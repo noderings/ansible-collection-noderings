@@ -194,6 +194,7 @@ To find plan codes, cities and providers:
 |---|---|
 | Servers | `virtual_machine`, `virtual_machine_info`, `virtual_machine_snapshot`, `virtual_machine_backup`, `virtual_machine_additional_ip` |
 | DNS | `dns_zone`, `dns_zone_info`, `dns_record`, `dns_record_info`, `dns_geo_record` |
+| Domains | `domain`, `domain_info`, `domain_contact` |
 | Firewall | `firewall_ruleset`, `firewall_address_group`, `firewall_ruleset_info` |
 | Access | `ssh_key`, `ssh_key_info`, `role`, `role_assignment`, `group`, `secret`, `environment_variable`, `iam_info` |
 | Game servers | `game_server`, `game_server_info`, `game_server_game_info`, `game_server_backup`, `game_server_database` |
@@ -212,6 +213,7 @@ and on [Ansible Galaxy](https://galaxy.ansible.com/ui/repo/published/noderings/c
 - **What changes in place.** Tags, firewall, power state, backups and extra IPs change in place. A different `distro` needs `allow_reinstall: true` (or `state: reinstalled`), because reinstalling erases the disk.
 - **Firewall rules by tag.** A rule with `vm_tags` needs at least one VM that already has the tag, so create the servers first.
 - **Secrets** are write-only. `secret` cannot tell whether the stored value differs, so it rewrites it on every run unless `update_value: on_create`.
+- **Domains are paid by card.** `domain` charges the default card (or `payment_method_id`) only with `accept_terms` set to the current Domain Registration Terms version and, while auto-renew is on, `mit_consent: true`. Cards that need 3-D Secure fail with a portal link. `state: absent` turns auto-renew off and never deletes the domain; transfers stay in the portal.
 - **Orders are never retried blindly.** If an order's response is lost, the module looks for the server it just ordered instead of ordering again.
 
 ## Development
@@ -236,6 +238,10 @@ ansible-test integration noderings/free/ --allow-unsupported --venv
 
 # Billed: each target orders a small usage-billed VM for a few minutes and deletes it.
 ansible-test integration noderings/billed/ --allow-unsupported --venv
+
+# Domains: contacts, prices and a check-mode registration. Set noderings_test_register_domain
+# to also register a real domain (charged, not refundable).
+ansible-test integration noderings/domains/ --allow-unsupported --venv
 
 # One module
 ansible-test integration virtual_machine --allow-unsupported --venv

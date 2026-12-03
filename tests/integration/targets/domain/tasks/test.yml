@@ -1,0 +1,67 @@
+---
+- name: A paid registration without accept_terms fails before any charge
+  noderings.cloud.domain:
+    name: "{{ noderings_prefix }}.com"
+    mit_consent: true
+  register: r
+  ignore_errors: true
+- ansible.builtin.assert:
+    that:
+      - r is failed
+      - "'accept_terms' in r.msg or 'cannot be registered' in r.msg"
+
+- name: Registration in check mode
+  noderings.cloud.domain:
+    name: "{{ noderings_prefix }}.com"
+    accept_terms: "{{ noderings_test_domain_terms | default('2026-12-03') }}"
+    mit_consent: true
+  check_mode: true
+  register: r
+  ignore_errors: true
+- ansible.builtin.assert:
+    that: >-
+      (r is changed and r.availability.availability == 'available')
+      or (r is failed and 'cannot be registered' in r.msg)
+
+- name: Register a real domain
+  when: noderings_test_register_domain is defined
+  block:
+    - name: Register
+      noderings.cloud.domain:
+        name: "{{ noderings_test_register_domain }}"
+        years: 1
+        accept_terms: "{{ noderings_test_domain_terms }}"
+        mit_consent: true
+        auto_renew: true
+        dnssec: managed
+      register: reg
+    - ansible.builtin.assert:
+        that:
+          - reg is changed
+          - reg.order.state in ['completed', 'processing', 'in_review']
+
+    - name: Register again
+      noderings.cloud.domain:
+        name: "{{ noderings_test_register_domain }}"
+        accept_terms: "{{ noderings_test_domain_terms }}"
+        mit_consent: true
+      register: r
+    - ansible.builtin.assert:
+        that: r is not changed
+
+    - name: Read it
+      noderings.cloud.domain_info:
+        name: "{{ noderings_test_register_domain }}"
+        include_events: true
+      register: info
+    - ansible.builtin.assert:
+        that:
+          - info.domains | length == 1
+          - info.domains[0].events | length > 0
+
+  always:
+    - name: Let it expire (turns auto-renew off; never deletes)
+      noderings.cloud.domain:
+        name: "{{ noderings_test_register_domain }}"
+        state: absent
+      when: noderings_test_register_domain is defined
