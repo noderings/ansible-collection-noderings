@@ -26,9 +26,3 @@ noderings_test_os_matrix: false        # virtual_machine: reinstall through ever
 # Game server targets skip unless a game-server plan is set.
 # noderings_test_game_plan_id: ""
 # noderings_test_game: Minecraft
-
-# Domain registration (domain target, noderings/billed/). Without these the target
-# only runs in check mode. With them it REGISTERS this domain for real: the default
-# card is charged and the purchase is not refundable. Auto-renew is turned off afterwards.
-# noderings_test_register_domain: ""
-# noderings_test_domain_terms: "2026-12-03"   # current Domain Registration Terms version

@@ -84,51 +84,6 @@ Order a server
 Every module supports check mode, so ``ansible-playbook --check --diff`` shows what would change before
 anything is ordered or deleted. Remove the server with ``state: absent``.
 
-Register a domain
------------------
-
-``noderings.cloud.domain`` registers a domain and keeps its nameservers, auto-renew, transfer lock,
-WHOIS privacy and DNSSEC as configured. Registering charges the organization's default card (domains are
-card-only), so the module needs your explicit consent: ``accept_terms`` must equal the current version of the
-NodeRings Domain Registration Terms, and ``mit_consent: true`` allows the automatic renewal charges.
-Without them it fails before anything is charged, and the error names the current terms version.
-
-.. code-block:: yaml+jinja
-
-    - hosts: localhost
-      gather_facts: false
-      tasks:
-        - name: Price and availability
-          noderings.cloud.domain_info:
-            check: [example.com]
-          register: found
-
-        - name: Registrant contact
-          noderings.cloud.domain_contact:
-            label: Main contact
-            first_name: Ada
-            last_name: Lovelace
-            email: hostmaster@example.com
-            phone: "+31201234567"
-            street: Keizersgracht 1
-            city: Amsterdam
-            postal_code: 1015 AA
-            country: NL
-            is_default: true
-
-        - name: Register it on NodeRings DNS with DNSSEC
-          noderings.cloud.domain:
-            name: example.com
-            contact: Main contact
-            dnssec: managed
-            accept_terms: "2026-12-03"
-            mit_consent: true
-
-Auto-renewal charges the card 25 days before the renewal deadline, after reminder emails 30 and 7 days
-before the charge. ``state: absent`` turns auto-renew off and lets the domain expire; it never deletes it.
-Cards that need 3-D Secure fail with a link to finish the purchase in the portal. Transfers (auth codes)
-are handled in the portal only.
-
 Use your servers as inventory
 -----------------------------
 
