@@ -4,6 +4,9 @@ action_groups:
   noderings:
     - billing_info
     - distro_info
+    - domain
+    - domain_contact
+    - domain_info
     - dns_geo_record
     - dns_record
     - dns_record_info

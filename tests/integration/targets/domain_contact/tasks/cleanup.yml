@@ -1,0 +1,4 @@
+---
+- noderings.cloud.domain_contact:
+    label: "{{ noderings_prefix }}"
+    state: absent
