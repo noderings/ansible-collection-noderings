@@ -136,3 +136,15 @@ releases:
     fragments:
     - provider-option.yml
     release_date: '2026-11-26'
+  0.3.0:
+    modules:
+    - description: Register and manage domain names with NodeRings.
+      name: domain
+      namespace: ''
+    - description: Manage NodeRings domain contacts.
+      name: domain_contact
+      namespace: ''
+    - description: List NodeRings domains, check availability and TLD prices.
+      name: domain_info
+      namespace: ''
+    release_date: '2026-12-04'

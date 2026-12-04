@@ -4,6 +4,16 @@ NodeRings Collection Release Notes
 
 .. contents:: Topics
 
+v0.3.0
+======
+
+New Modules
+-----------
+
+- noderings.cloud.domain - Register and manage domain names with NodeRings.
+- noderings.cloud.domain_contact - Manage NodeRings domain contacts.
+- noderings.cloud.domain_info - List NodeRings domains, check availability and TLD prices.
+
 v0.2.0
 ======
 
