@@ -293,6 +293,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). This project follows the
 - [NodeRings](https://noderings.com) and the [NodeRings documentation](https://docs.noderings.com)
 - [Go SDK](https://github.com/noderings/noderings-go) for using the NodeRings API from Go
 
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- Guide: [noderings.com/blog/ansible-vps](https://noderings.com/blog/ansible-vps)
+
 ## License
 
 GNU General Public License v3.0 or later. See [COPYING](COPYING).
