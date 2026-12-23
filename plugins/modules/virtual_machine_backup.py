@@ -143,10 +143,10 @@ def main():
         addon = addons[0]
     else:
         addon = None
-        module.fail_json(msg="the provider of %s sells %d backup add-ons; choose one with addon: %s" % (
+        module.fail_json(msg="the provider of {} sells {} backup add-ons; choose one with addon: {}".format(
             vm.get("hostname"), len(addons), ", ".join(sorted(set(a.get("code") or "" for a in addons)))))
     if not addon:
-        module.fail_json(msg="backup add-on %s is not sold for %s; available: %s" % (
+        module.fail_json(msg="backup add-on {} is not sold for {}; available: {}".format(
             p["addon"] or p["addon_id"], vm.get("hostname"), ", ".join(sorted(set(a.get("code") or "" for a in addons))) or "none"))
 
     if current and current.get("addonId") == addon.get("id"):

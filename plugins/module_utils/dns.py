@@ -46,7 +46,7 @@ def validate_values(rrtype, values):
     if not values:
         return "at least one record value is required"
     if rrtype in SINGLE_VALUE_TYPES and len(values) > 1:
-        return "%s records take exactly one value" % rrtype
+        return f"{rrtype} records take exactly one value"
     for v in values:
         v = to_text(v)
         if not v.strip():
@@ -57,9 +57,9 @@ def validate_values(rrtype, values):
             except ValueError:
                 ip = None
             if rrtype == "A" and (ip is None or ip.version != 4):
-                return "%r is not an IPv4 address" % v
+                return f"{v!r} is not an IPv4 address"
             if rrtype == "AAAA" and (ip is None or ip.version != 6 or ip.ipv4_mapped):
-                return "%r is not an IPv6 address" % v
+                return f"{v!r} is not an IPv6 address"
             if rrtype == "ALIAS" and ip is not None:
                 return "ALIAS must point to a hostname, not an address"
         if rrtype == "TXT" and len(v) > 4096:
@@ -160,5 +160,5 @@ def find_zone(nr, zone=None, zone_id=None):
         match = next((z for z in zones if normalize_zone_name(z.get("name")) == name), None)
         what = name
     if not match:
-        nr.module.fail_json(msg="DNS zone %s does not exist in this organization. Create it with noderings.cloud.dns_zone first." % what)
+        nr.module.fail_json(msg=f"DNS zone {what} does not exist in this organization. Create it with noderings.cloud.dns_zone first.")
     return match

@@ -160,7 +160,7 @@ def main():
                 nr.client.delete_dns_geo_record(zone_id, rel, rrtype)
             except NodeRingsError as e:
                 if e.code != 5:
-                    nr.fail("deleting geo record %s %s" % (rel, rrtype), e)
+                    nr.fail(f"deleting geo record {rel} {rrtype}", e)
         module.exit_json(changed=True, geo_record={}, diff=dict(before=before, after={}))
 
     def s(m):
@@ -176,7 +176,7 @@ def main():
     if not module.check_mode:
         body = dict(name=rel, type=rrtype, ttl=p["ttl"], defaultRdata=after["default"],
                     continents=after["continents"], countries=after["countries"], regions=after["regions"])
-        nr.call("writing geo record %s %s" % (rel, rrtype), nr.client.upsert_dns_geo_record, zone_id, body)
+        nr.call(f"writing geo record {rel} {rrtype}", nr.client.upsert_dns_geo_record, zone_id, body)
         geo = nr.call("listing geo records", nr.client.list_dns_geo_records, zone_id)
         stored = next((g for g in geo if relative_name(g.get("name"), "") == rel and (g.get("type") or "").upper() == rrtype), None)
         after = view(zone_id, rel, rrtype, stored) or after

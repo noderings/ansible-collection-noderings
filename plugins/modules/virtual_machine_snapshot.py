@@ -124,9 +124,9 @@ def main():
                 waiter.retry_busy(lambda: c.delete_snapshot(vm_id, current["id"]))
             except NodeRingsError as e:
                 if not is_not_found(e):
-                    nr.fail("deleting snapshot %s" % p["description"], e)
+                    nr.fail("deleting snapshot {}".format(p["description"]), e)
             except TimeoutError_ as e:
-                nr.fail("deleting snapshot %s" % p["description"], e)
+                nr.fail("deleting snapshot {}".format(p["description"]), e)
             if p["wait"]:
                 nr.call("waiting for the snapshot to be deleted", waiter.wait, "the snapshot to be deleted", lambda: (find() is None, None))
         module.exit_json(changed=True, snapshot={})
@@ -140,15 +140,15 @@ def main():
         snap = waiter.retry_busy(lambda: c.create_snapshot(vm_id, p["description"]))
     except Exception as e:  # pylint: disable=broad-except
         if not is_ambiguous(e):
-            nr.fail("taking a snapshot of %s" % vm.get("hostname"), e)
+            nr.fail("taking a snapshot of {}".format(vm.get("hostname")), e)
         snap = None
     if not snap or not snap.get("id"):
         # There is no idempotency key, so never retry; adopt the snapshot that appeared.
         new = [s for s in nr.call("listing snapshots", c.list_snapshots, vm_id)
                if s.get("id") not in before_ids and s.get("description") == p["description"]]
         if len(new) != 1:
-            module.fail_json(msg="the snapshot request for %s failed and %d matching new snapshots appeared; check the VM's "
-                                 "snapshots before running again" % (vm.get("hostname"), len(new)))
+            module.fail_json(msg="the snapshot request for {} failed and {} matching new snapshots appeared; check the VM's "
+                                 "snapshots before running again".format(vm.get("hostname"), len(new)))
         snap = new[0]
     snap_id = snap["id"]
     if p["wait"]:
@@ -163,7 +163,7 @@ def main():
         try:
             snap = waiter.wait("the snapshot to finish", check)
         except (RuntimeError, TimeoutError_, NodeRingsError) as e:
-            module.fail_json(msg="taking a snapshot of %s: %s" % (vm.get("hostname"), e), changed=True, snapshot=snake(find() or {}))
+            module.fail_json(msg="taking a snapshot of {}: {}".format(vm.get("hostname"), e), changed=True, snapshot=snake(find() or {}))
     module.exit_json(changed=True, snapshot=snake(snap or {}))
 
 

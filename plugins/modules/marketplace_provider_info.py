@@ -99,15 +99,15 @@ def main():
     result = dict(changed=False, providers=[])
     provider_id = p["id"]
     if p["storefront_slug"]:
-        sf = nr.call("reading storefront %s" % p["storefront_slug"], c.get_public_storefront, p["storefront_slug"])
+        sf = nr.call("reading storefront {}".format(p["storefront_slug"]), c.get_public_storefront, p["storefront_slug"])
         if not sf:
-            module.fail_json(msg="no storefront is named %s" % p["storefront_slug"])
+            module.fail_json(msg="no storefront is named {}".format(p["storefront_slug"]))
         result["storefront"] = snake(dict((k, v) for k, v in sf.items() if k != "catalog"))
         provider_id = sf.get("providerId")
     if provider_id:
-        d = nr.call("reading provider %s" % provider_id, c.get_provider, provider_id)
+        d = nr.call(f"reading provider {provider_id}", c.get_provider, provider_id)
         if not d:
-            module.fail_json(msg="provider %s was not found" % provider_id)
+            module.fail_json(msg=f"provider {provider_id} was not found")
         out = provider_summary(d.get("provider") or {})
         out.update(snake(dict(website=d.get("website"), availableRegions=d.get("availableRegions"), hasIpv6=d.get("hasIpv6"),
                               availablePlans=d.get("availablePlans"))))

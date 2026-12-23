@@ -50,7 +50,7 @@ class FakeAPI:
                 if status >= 400:
                     raise HTTPError(url, status, "error", {}, io.BytesIO(json.dumps(out).encode()))
                 return FakeResponse(out)
-        raise HTTPError(url, 404, "no route", {}, io.BytesIO(json.dumps({"code": 5, "message": "no route %s %s" % (method, u.path)}).encode()))
+        raise HTTPError(url, 404, "no route", {}, io.BytesIO(json.dumps({"code": 5, "message": f"no route {method} {u.path}"}).encode()))
 
     def writes(self):
         return [(m, p) for m, p, q, b in self.calls if m != "GET"]

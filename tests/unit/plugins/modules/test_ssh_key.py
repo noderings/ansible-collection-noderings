@@ -19,7 +19,7 @@ def test_ssh_key_ignores_comment_and_replaces_on_change(api, run):
 
     @api.route("POST", "/v1/ssh-keys")
     def create(q, b):
-        keys.append({"id": "k%d" % len(keys), "name": b["name"], "publicKey": b["publicKey"]})
+        keys.append({"id": f"k{len(keys)}", "name": b["name"], "publicKey": b["publicKey"]})
         return 200, {"sshKey": keys[-1]}
 
     @api.route("DELETE", "/v1/ssh-keys/([^/]+)")

@@ -168,7 +168,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
             )
             return client.list_virtual_machines()
         except (ValueError, NodeRingsError, OSError) as e:
-            raise AnsibleError("NodeRings inventory: %s" % to_native(e))
+            raise AnsibleError(f"NodeRings inventory: {to_native(e)}") from e
 
     def parse(self, inventory, loader, path, cache=True):
         super().parse(inventory, loader, path)
@@ -218,7 +218,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                                    ("provider", vm.get("provider_name")), ("plan", vm.get("plan_code")),
                                    ("billing", vm.get("billing_type")), ("state", vm.get("power_state"))):
                     if value:
-                        groups.append("noderings_%s_%s" % (key, _group_name(value)))
+                        groups.append(f"noderings_{key}_{_group_name(value)}")
                 for g in groups:
                     self.inventory.add_group(g)
                     self.inventory.add_child(g, host)

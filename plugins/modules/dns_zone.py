@@ -118,6 +118,8 @@ dnssec:
       type: bool
 """
 
+import contextlib
+
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.noderings.cloud.plugins.module_utils.dns import normalize_zone_name
 from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
@@ -172,7 +174,7 @@ def main():
                     hint = ""
                     if "dnssec" in str(e).lower() or " ds" in str(e).lower():
                         hint = " If DNSSEC is active, remove the DS record at your registrar first, or set force=true."
-                    module.fail_json(msg="deleting DNS zone %s: %s.%s" % (name, e, hint))
+                    module.fail_json(msg=f"deleting DNS zone {name}: {e}.{hint}")
             module.exit_json(changed=True, zone={}, diff=dict(before=before, after={}))
         module.exit_json(changed=False, zone={})
 
@@ -181,33 +183,31 @@ def main():
         if module.check_mode:
             after = dict(name=name)
             module.exit_json(changed=True, zone=after, diff=dict(before={}, after=after))
-        zone = nr.call("creating DNS zone %s" % name, c.create_dns_zone, name)
+        zone = nr.call(f"creating DNS zone {name}", c.create_dns_zone, name)
 
     result = {}
     if p["dnssec"] is not None:
-        info = nr.call("reading DNSSEC for %s" % name, c.get_dnssec, zone["id"])
+        info = nr.call(f"reading DNSSEC for {name}", c.get_dnssec, zone["id"])
         signed = trim_enum(info.get("mode"), "DNSSEC_MODE_") not in ("", "unsigned")
         if p["dnssec"] and not signed:
             changed = True
             if not module.check_mode:
-                info = nr.call("enabling DNSSEC for %s" % name, c.enable_dnssec, zone["id"])
+                info = nr.call(f"enabling DNSSEC for {name}", c.enable_dnssec, zone["id"])
         elif not p["dnssec"] and signed:
             changed = True
             if not module.check_mode:
-                info = nr.call("disabling DNSSEC for %s" % name, c.disable_dnssec, zone["id"], p["dnssec_force_disable"])
+                info = nr.call(f"disabling DNSSEC for {name}", c.disable_dnssec, zone["id"], p["dnssec_force_disable"])
         if p["dnssec"] and not module.check_mode and info.get("dsAtParent") is False:
             # Cheap re-check so the returned mode is current after the user published the DS.
-            try:
+            with contextlib.suppress(Exception):  # an informational refresh only
                 info = c.check_dnssec_ds(zone["id"]) or info
-            except Exception:  # an informational refresh only
-                pass
         result["dnssec"] = dnssec_view(info)
 
     if p["check_delegation"] and not module.check_mode:
-        zone = nr.call("checking delegation of %s" % name, c.check_dns_zone_delegation, zone["id"]) or zone
+        zone = nr.call(f"checking delegation of {name}", c.check_dns_zone_delegation, zone["id"]) or zone
 
     if changed and not module.check_mode:
-        zone = nr.call("reading DNS zone %s" % name, c.get_dns_zone, zone["id"]) or zone
+        zone = nr.call(f"reading DNS zone {name}", c.get_dns_zone, zone["id"]) or zone
     after = snake(zone)
     module.exit_json(changed=changed, zone=after, diff=dict(before=before, after=after), **result)
 

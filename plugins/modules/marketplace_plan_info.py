@@ -100,9 +100,9 @@ def main():
     nr = NodeRingsModule(module)
     p = module.params
     if p["plan_id"]:
-        plan = nr.call("reading plan %s" % p["plan_id"], nr.client.get_marketplace_plan, p["plan_id"])
+        plan = nr.call("reading plan {}".format(p["plan_id"]), nr.client.get_marketplace_plan, p["plan_id"])
         if not plan or not plan.get("planId"):
-            module.fail_json(msg="plan %s was not found" % p["plan_id"])
+            module.fail_json(msg="plan {} was not found".format(p["plan_id"]))
         out = snake(dict((k, v) for k, v in plan.items() if k != "planPrices"))
         out["billing_type"] = trim_enum(plan.get("billingType"), "BILLING_TYPE_")
         out["prices"] = [price_view(x) for x in plan.get("planPrices") or []]

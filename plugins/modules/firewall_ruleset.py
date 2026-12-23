@@ -208,13 +208,13 @@ def main():
                 c.delete_firewall_ruleset(current["id"], p["force"])
             except Exception as e:  # pylint: disable=broad-except
                 hint = "" if p["force"] else " If it is attached to virtual machines, detach it first or set force=true."
-                module.fail_json(msg="deleting ruleset %s: %s.%s" % (name, e, hint))
+                module.fail_json(msg=f"deleting ruleset {name}: {e}.{hint}")
         module.exit_json(changed=True, ruleset={}, diff=dict(before=before, after={}))
 
     desired = None
     if p["rules"] is not None:
         if len(p["rules"]) > MAX_RULES:
-            module.fail_json(msg="a ruleset holds at most %d rules; got %d" % (MAX_RULES, len(p["rules"])))
+            module.fail_json(msg=f"a ruleset holds at most {MAX_RULES} rules; got {len(p['rules'])}")
         for i, r in enumerate(p["rules"]):
             err = validate_rule(r, i)
             if err:
@@ -226,7 +226,7 @@ def main():
             ids_by_name = dict((g.get("name"), g.get("id")) for g in groups)
             missing = sorted(group_names - set(ids_by_name))
             if missing:
-                module.fail_json(msg="address group(s) %s do not exist; create them with noderings.cloud.firewall_address_group" % ", ".join(missing))
+                module.fail_json(msg="address group(s) {} do not exist; create them with noderings.cloud.firewall_address_group".format(", ".join(missing)))
         desired = [rule_to_api(r, ids_by_name) for r in p["rules"]]
 
     changed = not current or (desired is not None and plan_rules(current_rules, desired))
@@ -242,7 +242,7 @@ def main():
         module.exit_json(changed=True, ruleset=after, diff=dict(before=before, after=after))
 
     if not current:
-        current = nr.call("creating ruleset %s" % name, c.create_firewall_ruleset, name)
+        current = nr.call(f"creating ruleset {name}", c.create_firewall_ruleset, name)
     if desired is not None:
         try:
             reconcile(c, current["id"], desired)
@@ -251,8 +251,8 @@ def main():
             uses_tags = any((r.get(side) or {}).get("vm_tags") for r in p["rules"] for side in ("source", "destination"))
             if uses_tags and "address" in str(e).lower():
                 hint = " Each vm_tags tag must be on at least one existing virtual machine when the rule is written."
-            module.fail_json(msg="writing the rules of %s: %s.%s" % (name, e, hint))
-    rs = nr.call("reading ruleset %s" % name, c.get_firewall_ruleset, current["id"])
+            module.fail_json(msg=f"writing the rules of {name}: {e}.{hint}")
+    rs = nr.call(f"reading ruleset {name}", c.get_firewall_ruleset, current["id"])
     rules = nr.call("listing rules", c.list_firewall_rules, current["id"])
     after = view(rs, rules)
     module.exit_json(changed=True, ruleset=after, diff=dict(before=before, after=after))

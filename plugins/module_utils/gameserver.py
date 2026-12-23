@@ -36,17 +36,17 @@ def resolve_game_server(nr, ref, required=True):
         except NodeRingsError as e:
             if is_not_found(e) and not required:
                 return None
-            nr.fail("reading game server %s" % ref, e)
+            nr.fail(f"reading game server {ref}", e)
     servers = nr.call("listing game servers", c.list_game_servers)
     matches = [g for g in servers if g.get("name") == ref]
     if len(matches) > 1:
-        nr.module.fail_json(msg="%d game servers are named %s; pass the ID of the one you mean" % (len(matches), ref),
+        nr.module.fail_json(msg=f"{len(matches)} game servers are named {ref}; pass the ID of the one you mean",
                             ids=[g.get("id") for g in matches])
     if not matches:
         if required:
-            nr.module.fail_json(msg="no game server is named %s" % ref)
+            nr.module.fail_json(msg=f"no game server is named {ref}")
         return None
-    return nr.call("reading game server %s" % ref, c.get_game_server, matches[0]["id"])
+    return nr.call(f"reading game server {ref}", c.get_game_server, matches[0]["id"])
 
 
 def live_power(state):

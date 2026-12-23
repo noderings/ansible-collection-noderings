@@ -89,17 +89,17 @@ def main():
         if not current:
             module.exit_json(changed=False, environment_variable={})
         if not module.check_mode:
-            nr.call("deleting environment variable %s" % p["key"], c.delete_environment_variable, current["id"])
+            nr.call("deleting environment variable {}".format(p["key"]), c.delete_environment_variable, current["id"])
         module.exit_json(changed=True, environment_variable={}, diff=dict(before=before, after={}))
     if not current:
         if module.check_mode:
             module.exit_json(changed=True, environment_variable=dict(key=p["key"]), diff=dict(before={}, after=dict(key=p["key"])))
-        created = nr.call("creating environment variable %s" % p["key"], c.create_environment_variable, p["key"], p["value"])
+        created = nr.call("creating environment variable {}".format(p["key"]), c.create_environment_variable, p["key"], p["value"])
         module.exit_json(changed=True, environment_variable=view(created), diff=dict(before={}, after=view(created)))
     if current.get("value") == p["value"]:
         module.exit_json(changed=False, environment_variable=before)
     if not module.check_mode:
-        nr.call("updating environment variable %s" % p["key"], c.update_environment_variable, current["id"], p["value"])
+        nr.call("updating environment variable {}".format(p["key"]), c.update_environment_variable, current["id"], p["value"])
     module.exit_json(changed=True, environment_variable=before,
                      diff=dict(before=dict(key=p["key"], value="<hidden>"), after=dict(key=p["key"], value="<changed>")))
 

@@ -100,22 +100,22 @@ def main():
         if not current:
             module.exit_json(changed=False, address_group={})
         if not module.check_mode:
-            nr.call("deleting address group %s" % name, c.delete_firewall_address_group, current["id"])
+            nr.call(f"deleting address group {name}", c.delete_firewall_address_group, current["id"])
         module.exit_json(changed=True, address_group={}, diff=dict(before=before, after={}))
 
     try:
         prefixes = prefixes_to_api(module.params["cidrs"])
     except ValueError as e:
-        module.fail_json(msg="cidrs: %s" % e)
+        module.fail_json(msg=f"cidrs: {e}")
     wanted = sorted(set(canonical_cidr(cidr) for cidr in module.params["cidrs"]))
     if current and sorted(canonical_cidr(x) for x in before["cidrs"]) == wanted:
         module.exit_json(changed=False, address_group=before)
     after = dict(before, name=name, cidrs=wanted)
     if not module.check_mode:
         if current:
-            g = nr.call("updating address group %s" % name, c.update_firewall_address_group, current["id"], name, prefixes)
+            g = nr.call(f"updating address group {name}", c.update_firewall_address_group, current["id"], name, prefixes)
         else:
-            g = nr.call("creating address group %s" % name, c.create_firewall_address_group, name, prefixes)
+            g = nr.call(f"creating address group {name}", c.create_firewall_address_group, name, prefixes)
         after = view(g)
     module.exit_json(changed=True, address_group=after, diff=dict(before=before, after=after))
 

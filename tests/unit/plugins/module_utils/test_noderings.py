@@ -60,7 +60,7 @@ def test_requires_token():
 def test_headers_and_query():
     c, calls = make_client([{"zones": []}], organization_id="org-1")
     c.list_dns_zones()
-    method, url, headers, data = calls[0]
+    method, url, headers, _data = calls[0]
     assert method == "GET"
     assert url == "https://api.noderings.com/v1/dns/zones?page=0&pageSize=-1"
     assert headers["Authorization"] == "Bearer t"

@@ -97,17 +97,17 @@ def main():
         if not current:
             module.exit_json(changed=False, secret={})
         if not module.check_mode:
-            nr.call("deleting secret %s" % p["key"], c.delete_secret, current["id"])
+            nr.call("deleting secret {}".format(p["key"]), c.delete_secret, current["id"])
         module.exit_json(changed=True, secret={}, diff=dict(before=before, after={}))
     if not current:
         if module.check_mode:
             module.exit_json(changed=True, secret=dict(key=p["key"]), diff=dict(before={}, after=dict(key=p["key"])))
-        created = nr.call("creating secret %s" % p["key"], c.create_secret, p["key"], p["value"])
+        created = nr.call("creating secret {}".format(p["key"]), c.create_secret, p["key"], p["value"])
         module.exit_json(changed=True, secret=view(created), diff=dict(before={}, after=view(created)))
     if p["update_value"] == "on_create":
         module.exit_json(changed=False, secret=before)
     if not module.check_mode:
-        nr.call("updating secret %s" % p["key"], c.update_secret, current["id"], p["value"])
+        nr.call("updating secret {}".format(p["key"]), c.update_secret, current["id"], p["value"])
     module.exit_json(changed=True, secret=before,
                      diff=dict(before=dict(key=p["key"], value="<hidden>"), after=dict(key=p["key"], value="<changed>")))
 

@@ -57,7 +57,7 @@ def prefixes_to_api(cidrs):
 
 
 def prefixes_from_api(prefixes):
-    return ["%s/%s" % (p.get("ip"), int(p.get("prefix") or 0)) for p in prefixes or []]
+    return ["{}/{}".format(p.get("ip"), int(p.get("prefix") or 0)) for p in prefixes or []]
 
 
 def canonical_cidr(c):
@@ -69,40 +69,40 @@ def canonical_cidr(c):
 
 def validate_rule(rule, index):
     """Return an error message for one rule, or None."""
-    where = "rule %d" % index
+    where = f"rule {index}"
     if (rule.get("protocol") or "tcp") not in PROTOCOLS:
-        return "%s: unknown protocol %r; use one of %s" % (where, rule.get("protocol"), ", ".join(PROTOCOLS))
+        return "{}: unknown protocol {!r}; use one of {}".format(where, rule.get("protocol"), ", ".join(PROTOCOLS))
     src, dst = rule.get("source") or {}, rule.get("destination") or {}
 
     def count(e):
         return sum(len(e.get(k) or []) for k in ("cidrs", "address_group_ids", "address_groups", "vm_tags"))
 
     if not count(src) and not count(dst):
-        return ("%s needs a source or destination. To match any IPv4 address use cidrs: ['0.0.0.0/0']; "
-                "for IPv6 add a second rule with ['::/0']." % where)
+        return (f"{where} needs a source or destination. To match any IPv4 address use cidrs: ['0.0.0.0/0']; "
+                "for IPv6 add a second rule with ['::/0'].")
     for side, e in (("source", src), ("destination", dst)):
         cidrs = e.get("cidrs") or []
         for c in cidrs:
             try:
                 parse_prefix(c)
             except ValueError:
-                return "%s %s: %r is not an IP address or CIDR" % (where, side, c)
+                return f"{where} {side}: {c!r} is not an IP address or CIDR"
         anys = [c for c in cidrs if parse_prefix(c).prefixlen == 0]
         if anys and count(e) > 1:
-            return ("%s %s: %s matches every address, so it must be the only entry on that side. "
-                    "Write two rules to match both IPv4 and IPv6." % (where, side, " and ".join(anys)))
+            return ("{} {}: {} matches every address, so it must be the only entry on that side. "
+                    "Write two rules to match both IPv4 and IPv6.".format(where, side, " and ".join(anys)))
     for name in ("source_ports", "destination_ports"):
         v = rule.get(name)
         if v is None:
             continue
         if rule.get("protocol") not in PORT_PROTOCOLS:
-            return "%s: protocol %s has no ports; %s only works with %s" % (where, rule.get("protocol"), name, ", ".join(PORT_PROTOCOLS))
+            return "{}: protocol {} has no ports; {} only works with {}".format(where, rule.get("protocol"), name, ", ".join(PORT_PROTOCOLS))
         m = _PORTS_RE.match(to_text(v).strip())
         lo = int(m.group(1)) if m else 0
         hi = int(m.group(2) or lo) if m else 0
         if not m or not (1 <= lo <= hi <= 65535):
-            return ("%s: %s %r must be one port such as 443 or one range such as 8000-8100. "
-                    "Lists such as 80,443 are not supported; write one rule per port or range." % (where, name, v))
+            return (f"{where}: {name} {v!r} must be one port such as 443 or one range such as 8000-8100. "
+                    "Lists such as 80,443 are not supported; write one rule per port or range.")
     return None
 
 
@@ -263,7 +263,7 @@ def reconcile(client, ruleset_id, desired):
             fresh = client.list_firewall_rules(ruleset_id)
             created = next((r for r in fresh if r["id"] not in claimed and same_rule(r.get("rule") or {}, desired[i])), None)
             if not created:
-                raise RuntimeError("the API did not return the created firewall rule %d" % i)
+                raise RuntimeError(f"the API did not return the created firewall rule {i}")
         ids[i] = created["id"]
         claimed.add(ids[i])
         order.insert(0, ids[i])

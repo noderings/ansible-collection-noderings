@@ -210,7 +210,7 @@ def main():
                         nr.client.upsert_dns_record(zone_id, dict(name=rel, type=rrtype, ttl=before["ttl"],
                                                                   rdata=[to_api(rrtype, v) for v in keep]))
                     except Exception as e:  # pylint: disable=broad-except
-                        module.fail_json(msg="updating DNS record %s %s: %s" % (rel, rrtype, write_error(e)))
+                        module.fail_json(msg=f"updating DNS record {rel} {rrtype}: {write_error(e)}")
                     after = view(zone_id, rel, rrtype, find_record(nr, zone_id, rel, rrtype))
                 module.exit_json(changed=True, record=after, diff=dict(before=before, after=after))
         if not module.check_mode:
@@ -218,7 +218,7 @@ def main():
                 nr.client.delete_dns_record(zone_id, rel, rrtype)
             except NodeRingsError as e:
                 if e.code != 5:
-                    module.fail_json(msg="deleting DNS record %s %s: %s" % (rel, rrtype, write_error(e)))
+                    module.fail_json(msg=f"deleting DNS record {rel} {rrtype}: {write_error(e)}")
         module.exit_json(changed=True, record={}, diff=dict(before=before, after={}))
 
     wanted = [v.strip() for v in p["values"]]
@@ -227,7 +227,7 @@ def main():
         wanted = have + [v for v in wanted if canonical(rrtype, v) not in seen]
     err = validate_values(rrtype, wanted)
     if err:
-        module.fail_json(msg="%s %s: %s" % (rel, rrtype, err))
+        module.fail_json(msg=f"{rel} {rrtype}: {err}")
 
     if current and before["ttl"] == p["ttl"] and same_values(rrtype, have, wanted):
         module.exit_json(changed=False, record=before)
@@ -237,10 +237,10 @@ def main():
         try:
             nr.client.upsert_dns_record(zone_id, dict(name=rel, type=rrtype, ttl=p["ttl"], rdata=[to_api(rrtype, v) for v in wanted]))
         except Exception as e:  # pylint: disable=broad-except
-            module.fail_json(msg="writing DNS record %s %s: %s" % (rel, rrtype, write_error(e)))
+            module.fail_json(msg=f"writing DNS record {rel} {rrtype}: {write_error(e)}")
         stored = find_record(nr, zone_id, rel, rrtype)
         if not stored:
-            module.fail_json(msg="The API accepted the change to %s %s but the record is not listed. Try again." % (rel, rrtype))
+            module.fail_json(msg=f"The API accepted the change to {rel} {rrtype} but the record is not listed. Try again.")
         after = view(zone_id, rel, rrtype, stored)
     module.exit_json(changed=True, record=after, diff=dict(before=before, after=after))
 

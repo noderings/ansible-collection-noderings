@@ -157,10 +157,10 @@ def main():
 
     removed, added, billing = [], [], None
     for addr in drop:
-        nr.call("releasing %s" % addr, waiter.retry_busy,
+        nr.call(f"releasing {addr}", waiter.retry_busy,
                 lambda a=addr: c.request("POST", c.vm_path(vm_id) + ":disable-additional-ip", body={"ipAddress": a, "cancelImmediately": True}))
         removed.append(addr)
-    for dummy in range(add_n):
+    for _dummy in range(add_n):
         known = set(a["ip_address"] for a in ips(c.get_virtual_machine(vm_id)))
         # Never retried blindly: each call orders one address.
         res = nr.call("adding an address", waiter.retry_busy,
@@ -169,7 +169,7 @@ def main():
         alloc = (res or {}).get("allocation") or {}
         addr = alloc.get("ipAddress")
         if not addr:
-            def check():
+            def check(known=known):
                 now = set(a["ip_address"] for a in ips(c.get_virtual_machine(vm_id)))
                 new = sorted(now - known)
                 return bool(new), (new[0] if new else None)

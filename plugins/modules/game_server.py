@@ -198,7 +198,7 @@ class GameServer(NodeRingsModule):
             offers, located = find_offers(self.client, p["plan_code"], p["country"], p["city"], billing_type=p["billing_type"],
                                           asset_type="game_server", provider_id=p["provider_id"], sort=p["sort"], provider=p["provider"])
         except (NodeRingsError, NoOfferError) as e:
-            self.fail("looking up offers for %s" % p["plan_code"], e)
+            self.fail("looking up offers for {}".format(p["plan_code"]), e)
         if not offers:
             self.module.fail_json(msg=no_offer_message(p["plan_code"], p["country"], p["city"], p["billing_type"], located,
                                                        p["provider"] or p["provider_id"]))
@@ -210,10 +210,10 @@ class GameServer(NodeRingsModule):
         hit = next((g for g in games if g.get("id") == ref), None) or next(
             (g for g in games if (g.get("name") or "").lower() == ref.lower()), None)
         if not hit:
-            self.module.fail_json(msg="game %s is not available on this plan; available: %s" % (
+            self.module.fail_json(msg="game {} is not available on this plan; available: {}".format(
                 ref, ", ".join(sorted(g.get("name") or "" for g in games))))
         if hit.get("eula") and not self.p["accept_eula"]:
-            self.module.fail_json(msg="%s has an end-user licence agreement; set accept_eula=true to accept it" % hit.get("name"))
+            self.module.fail_json(msg="{} has an end-user licence agreement; set accept_eula=true to accept it".format(hit.get("name")))
         return hit
 
     def wait_installed(self, gs_id):
@@ -224,15 +224,15 @@ class GameServer(NodeRingsModule):
             last["gs"] = gs
             phase = gs.get("phase")
             if phase == "GAME_SERVER_PHASE_ERROR":
-                raise RuntimeError("game server %s failed to install: %s. It was paid for; its game can be reinstalled or changed"
-                                   % (gs_id, gs.get("lastError") or "no reason given"))
+                raise RuntimeError("game server {} failed to install: {}. It was paid for; its game can be reinstalled or changed".format(
+                    gs_id, gs.get("lastError") or "no reason given"))
             if phase == "GAME_SERVER_PHASE_FAILED":
-                raise RuntimeError("game server %s failed to install: %s. No payment was taken; it can only be deleted"
-                                   % (gs_id, gs.get("lastError") or "no reason given"))
+                raise RuntimeError("game server {} failed to install: {}. No payment was taken; it can only be deleted".format(
+                    gs_id, gs.get("lastError") or "no reason given"))
             return phase == "GAME_SERVER_PHASE_READY", gs
 
         try:
-            return self.waiter.wait("game server %s to install" % gs_id, check)
+            return self.waiter.wait(f"game server {gs_id} to install", check)
         except (RuntimeError, TimeoutError_, NodeRingsError) as e:
             self.module.fail_json(msg=str(e), changed=True, game_server=gs_view(last.get("gs")))
 
@@ -247,7 +247,7 @@ class GameServer(NodeRingsModule):
         elif live_power(state) != want:
             self.call("changing power state", c.power_game_server, gs_id, "stop" if want == "offline" else "start")
         if self.p["wait"]:
-            self.call("waiting for the power state", self.waiter.wait, "game server to be %s" % want,
+            self.call("waiting for the power state", self.waiter.wait, f"game server to be {want}",
                       lambda: ((c.get_game_server_resources(gs_id) or {}).get("state") == want, None))
         return True
 
@@ -266,15 +266,15 @@ class GameServer(NodeRingsModule):
             values = dict((v.get("envVariable"), v.get("serverValue")) for v in startup.get("variables") or [])
             for key, value in sorted(p["environment"].items()):
                 if key not in values:
-                    self.module.fail_json(msg="startup variable %s does not exist for this game; it has: %s" % (key, ", ".join(sorted(values))))
+                    self.module.fail_json(msg="startup variable {} does not exist for this game; it has: {}".format(key, ", ".join(sorted(values))))
                 if str(value) != (values.get(key) or ""):
                     changed = True
                     if not check:
-                        self.call("setting %s" % key, c.update_game_server_startup_variable, gs_id, key, str(value))
+                        self.call(f"setting {key}", c.update_game_server_startup_variable, gs_id, key, str(value))
             if p["docker_image"] and p["docker_image"] != startup.get("dockerImage"):
                 images = [i.get("image") for i in startup.get("dockerImages") or []]
                 if p["docker_image"] not in images:
-                    self.module.fail_json(msg="image %s is not one of this game's images: %s" % (p["docker_image"], ", ".join(images)))
+                    self.module.fail_json(msg="image {} is not one of this game's images: {}".format(p["docker_image"], ", ".join(images)))
                 changed = True
                 if not check:
                     self.call("setting the container image", c.update_game_server_docker_image, gs_id, p["docker_image"])
@@ -295,7 +295,7 @@ class GameServer(NodeRingsModule):
                     c.delete_game_server(gs["id"])
                 except NodeRingsError as e:
                     if not is_not_found(e):
-                        self.fail("deleting game server %s" % gs.get("name"), e)
+                        self.fail("deleting game server {}".format(gs.get("name")), e)
                 if p["wait"]:
                     def gone():
                         try:
@@ -310,11 +310,11 @@ class GameServer(NodeRingsModule):
 
         if not gs:
             if p["id"] and UUID_RE.match(p["id"]):
-                m.fail_json(msg="game server %s does not exist" % p["id"])
+                m.fail_json(msg="game server {} does not exist".format(p["id"]))
             if not p["game"]:
-                m.fail_json(msg="game is required to order game server %s" % p["name"])
+                m.fail_json(msg="game is required to order game server {}".format(p["name"]))
             if not p["plan_id"] and not (p["plan_code"] and p["country"] and p["city"]):
-                m.fail_json(msg="to order %s, set plan_id, or plan_code, country and city" % p["name"])
+                m.fail_json(msg="to order {}, set plan_id, or plan_code, country and city".format(p["name"]))
             plan_id, region_id = self.choose_plan()
             game = self.resolve_game(plan_id)
             after = dict(name=p["name"], plan_id=plan_id, region_id=region_id or "", game_name=game.get("name"))
@@ -331,12 +331,12 @@ class GameServer(NodeRingsModule):
                 created = c.create_game_server(body)
             except NodeRingsError as e:
                 if "new idempotency key" not in e.message.lower():
-                    self.fail("ordering game server %s" % p["name"], e)
+                    self.fail("ordering game server {}".format(p["name"]), e)
                 body["idempotencyKey"] = new_uuid()
-                created = self.call("ordering game server %s" % p["name"], c.create_game_server, body)
+                created = self.call("ordering game server {}".format(p["name"]), c.create_game_server, body)
             gs_id = (created or {}).get("id")
             if not gs_id:
-                m.fail_json(msg="the API accepted the order for %s but returned no ID; check the console before running again" % p["name"],
+                m.fail_json(msg="the API accepted the order for {} but returned no ID; check the console before running again".format(p["name"]),
                             changed=True)
             if p["wait"] or p["docker_image"] or p["state"] in ("running", "offline", "restarted"):
                 self.wait_installed(gs_id)
@@ -352,8 +352,8 @@ class GameServer(NodeRingsModule):
             game = self.resolve_game(gs["planId"])
             if game["id"] != gs.get("templateId"):
                 if not p["allow_game_change"]:
-                    m.warn("%s runs %s; set allow_game_change=true to switch to %s (this deletes all its files)"
-                           % (gs.get("name"), gs.get("gameName"), game.get("name")))
+                    m.warn("{} runs {}; set allow_game_change=true to switch to {} (this deletes all its files)".format(
+                        gs.get("name"), gs.get("gameName"), game.get("name")))
                 else:
                     changed = True
                     if not m.check_mode:
@@ -363,7 +363,7 @@ class GameServer(NodeRingsModule):
                             self.wait_installed(gs["id"])
         if gs.get("phase") != "GAME_SERVER_PHASE_READY" and not m.check_mode and (p["environment"] or p["docker_image"] or p["new_name"]):
             if not p["wait"]:
-                m.fail_json(msg="game server %s is %s; settings can only change once it is ready" % (gs.get("name"), before.get("phase")))
+                m.fail_json(msg="game server {} is {}; settings can only change once it is ready".format(gs.get("name"), before.get("phase")))
             self.wait_installed(gs["id"])
         changed = self.apply_settings(gs, m.check_mode) or changed
         if p["state"] in ("running", "offline", "restarted"):

@@ -114,20 +114,20 @@ def main():
     current = next((r for r in roles if r.get("name") == p["name"]), None)
     before = view(current, by_id)
     if current and current.get("isBuiltin"):
-        module.fail_json(msg="%s is a built-in role and cannot be changed or deleted" % p["name"])
+        module.fail_json(msg="{} is a built-in role and cannot be changed or deleted".format(p["name"]))
 
     if p["state"] == "absent":
         if not current:
             module.exit_json(changed=False, role={})
         if not module.check_mode:
-            nr.call("deleting role %s" % p["name"], c.delete_role, current["id"])
+            nr.call("deleting role {}".format(p["name"]), c.delete_role, current["id"])
         module.exit_json(changed=True, role={}, diff=dict(before=before, after={}))
 
     if not current:
         after = dict(name=p["name"], description=p["description"] or "", is_builtin=False,
                      permissions=sorted(set(by_id[i].get("methodName") for i in want_ids)), permission_ids=want_ids)
         if not module.check_mode:
-            created = nr.call("creating role %s" % p["name"], c.create_role, p["name"], p["description"], want_ids)
+            created = nr.call("creating role {}".format(p["name"]), c.create_role, p["name"], p["description"], want_ids)
             roles = nr.call("listing roles", c.list_roles)
             after = view(next((r for r in roles if r.get("id") == (created or {}).get("id")), created), by_id)
         module.exit_json(changed=True, role=after, diff=dict(before={}, after=after))
@@ -140,15 +140,15 @@ def main():
     if desc_changed:
         changed = True
         if not module.check_mode:
-            nr.call("updating role %s" % p["name"], c.update_role, current["id"], p["name"], p["description"])
+            nr.call("updating role {}".format(p["name"]), c.update_role, current["id"], p["name"], p["description"])
     if add:
         changed = True
         if not module.check_mode:
-            nr.call("adding permissions to %s" % p["name"], c.assign_permissions, current["id"], add)
+            nr.call("adding permissions to {}".format(p["name"]), c.assign_permissions, current["id"], add)
     if remove:
         changed = True
         if not module.check_mode:
-            nr.call("removing permissions from %s" % p["name"], c.remove_permissions, current["id"], remove)
+            nr.call("removing permissions from {}".format(p["name"]), c.remove_permissions, current["id"], remove)
     if not changed:
         module.exit_json(changed=False, role=before)
     if module.check_mode:

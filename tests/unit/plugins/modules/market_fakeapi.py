@@ -27,7 +27,7 @@ def market_routes(api, extra=(), asset_type="ASSET_TYPE_VM"):
 
     @api.route("GET", "/v1/marketplace/providers")
     def providers(q, b):
-        return 200, {"providers": [CHEAP, ACME] + list(extra)}
+        return 200, {"providers": [CHEAP, ACME, *list(extra)]}
 
     @api.route("GET", "/v1/marketplace/providers/([^/]+)")
     def provider(q, b, provider_id):

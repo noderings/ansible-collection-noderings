@@ -72,7 +72,7 @@ def main():
     nr = NodeRingsModule(module)
     p = module.params
     if p["slug"]:
-        app = nr.call("reading instant app %s" % p["slug"], nr.client.get_instant_app_by_slug, p["slug"])
+        app = nr.call("reading instant app {}".format(p["slug"]), nr.client.get_instant_app_by_slug, p["slug"])
         module.exit_json(changed=False, instant_apps=[snake(app)] if app and app.get("id") else [])
     distro = ("DISTRO_" + p["distro"].upper()) if p["distro"] else None
     apps = nr.call("listing instant apps", nr.client.list_instant_apps, p["query"], p["categories"], distro)

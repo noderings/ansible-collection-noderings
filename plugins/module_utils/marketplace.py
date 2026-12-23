@@ -115,7 +115,7 @@ def find_offers(client, plan_code, country, city, billing_type=None, asset_type=
     if storefront_slug:
         sf = client.get_public_storefront(storefront_slug)
         if not sf:
-            raise NoOfferError("no storefront is named %s" % storefront_slug)
+            raise NoOfferError(f"no storefront is named {storefront_slug}")
         provider_id = sf.get("providerId")
     found = []
     if provider_id:
@@ -153,7 +153,7 @@ def find_offers(client, plan_code, country, city, billing_type=None, asset_type=
         want = provider_name.lower()
         found = [o for o in found if (o["provider_name"] or "").strip().lower() == want]
         if len(set(o["provider_id"] for o in found)) > 1:
-            raise NoOfferError("more than one provider is named %s; give its provider ID or storefront slug instead" % provider_name)
+            raise NoOfferError(f"more than one provider is named {provider_name}; give its provider ID or storefront slug instead")
     located = len(found)
     need = set(require_capabilities or [])
     out = [o for o in found if need.issubset(set(o["capabilities"])) and (not require_ipv6 or o["ipv6"])]
@@ -178,13 +178,13 @@ def offer_view(o):
 
 
 def no_offer_message(plan_code, country, city, billing_type, located, provider=None):
-    msg = "No offer for plan code %s in %s, %s" % (plan_code, city, country)
+    msg = f"No offer for plan code {plan_code} in {city}, {country}"
     if provider:
-        msg += " from provider %s" % provider
+        msg += f" from provider {provider}"
     if billing_type:
-        msg += " with billing type %s" % billing_type
+        msg += f" with billing type {billing_type}"
     msg += "."
     if located:
-        msg += " %d offer(s) matched the location but not require_ipv6 or require_capabilities." % located
+        msg += f" {located} offer(s) matched the location but not require_ipv6 or require_capabilities."
     msg += " List what is sold with noderings.cloud.marketplace_plan_info and noderings.cloud.marketplace_region_info."
     return msg

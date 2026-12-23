@@ -107,13 +107,13 @@ def main():
         have = principal.get("roleIds") if principal else None
         name = principal.get("name") if principal else None
     if not principal:
-        module.fail_json(msg="%s %s does not exist" % (kind.replace("_", " "), ref))
+        module.fail_json(msg="{} {} does not exist".format(kind.replace("_", " "), ref))
     have = list(have or [])
     result = dict(principal_type=kind, principal_id=principal["id"], principal_name=name, role_id=role["id"], role_name=role.get("name"))
     if have == [role["id"]]:
         module.exit_json(changed=False, assignment=result)
     if not module.check_mode:
-        nr.call("assigning role %s to %s" % (role.get("name"), name), c.replace_role, kind, principal["id"], role["id"])
+        nr.call("assigning role {} to {}".format(role.get("name"), name), c.replace_role, kind, principal["id"], role["id"])
     module.exit_json(changed=True, assignment=result, diff=dict(before=dict(role_ids=have), after=dict(role_ids=[role["id"]])))
 
 

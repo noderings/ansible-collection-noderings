@@ -85,14 +85,14 @@ class NodeRingsError(Exception):
         return self.quota_info() is not None
 
     def __str__(self):
-        msg = self.message or "HTTP %s" % self.status
+        msg = self.message or f"HTTP {self.status}"
         q = self.quota_info()
         if q:
             meta = q.get("metadata") or {}
             if "limit" in meta:
-                return "%s (quota %s: %s of %s used)" % (msg, meta.get("limit_key"), meta.get("current"), meta.get("limit"))
-        where = " on %s %s" % (self.method, self.path) if self.method else ""
-        return "%s (HTTP %s%s)" % (msg, self.status, where)
+                return "{} (quota {}: {} of {} used)".format(msg, meta.get("limit_key"), meta.get("current"), meta.get("limit"))
+        where = f" on {self.method} {self.path}" if self.method else ""
+        return f"{msg} (HTTP {self.status}{where})"
 
 
 def is_not_found(err):
@@ -172,13 +172,13 @@ class NodeRingsClient:
             )
         self.base = (api_url or DEFAULT_API_URL).rstrip("/")
         if not (self.base.startswith("https://") or self.base.startswith("http://")):
-            raise ValueError("api_url must be an absolute URL such as %s" % DEFAULT_API_URL)
+            raise ValueError(f"api_url must be an absolute URL such as {DEFAULT_API_URL}")
         self.token = token.strip()
         self.organization_id = (organization_id or "").strip()
         self.timeout = timeout
         self.retries = max(0, retries)
         self.validate_certs = validate_certs
-        self.user_agent = user_agent or "ansible-collection-noderings/%s" % COLLECTION_VERSION
+        self.user_agent = user_agent or f"ansible-collection-noderings/{COLLECTION_VERSION}"
         self._open = opener or open_url
         self._sleep = sleep
 
@@ -427,7 +427,7 @@ class NodeRingsClient:
     def get_virtual_machine(self, vm_id):
         vm = self.get(self.vm_path(vm_id))
         if not vm or not vm.get("id"):
-            raise NodeRingsError(404, CODE_NOT_FOUND, "virtual machine %s not found" % vm_id)
+            raise NodeRingsError(404, CODE_NOT_FOUND, f"virtual machine {vm_id} not found")
         return vm
 
     def create_virtual_machine(self, body):
@@ -622,7 +622,7 @@ class NodeRingsClient:
         out = self.get(self.gs_path(gs_id)) or {}
         out = out.get("gameServer", out)
         if not out.get("id"):
-            raise NodeRingsError(404, CODE_NOT_FOUND, "game server %s not found" % gs_id)
+            raise NodeRingsError(404, CODE_NOT_FOUND, f"game server {gs_id} not found")
         return out
 
     def create_game_server(self, body):
@@ -706,7 +706,7 @@ class Waiter:
             if done:
                 return value
             if self._clock() + delay > self.deadline:
-                raise TimeoutError_("timed out waiting for %s; raise wait_timeout if this keeps happening" % what)
+                raise TimeoutError_(f"timed out waiting for {what}; raise wait_timeout if this keeps happening")
             self._sleep(delay)
             delay = min(delay * 1.5, self.max_interval)
 
@@ -726,7 +726,7 @@ class Waiter:
         try:
             return self.wait("the virtual machine to finish its current operation", check)
         except TimeoutError_ as e:
-            raise TimeoutError_("%s (last error: %s)" % (e, last[0]))
+            raise TimeoutError_(f"{e} (last error: {last[0]})") from e
 
 
 class TimeoutError_(Exception):
@@ -758,7 +758,7 @@ class NodeRingsModule:
         if isinstance(err, NodeRingsError):
             kwargs["status"] = err.status
             kwargs["api_code"] = err.code
-        self.module.fail_json(msg="%s: %s" % (what, to_native(err)), **kwargs)
+        self.module.fail_json(msg=f"{what}: {to_native(err)}", **kwargs)
 
     def call(self, what, func, *args, **kwargs):
         """Run an API call and fail the module with context if it raises."""
@@ -820,7 +820,7 @@ def resolve_role(nr, ref):
             return r
     matches = [r for r in roles if (r.get("name") or "").lower() == (ref or "").lower()]
     if not matches:
-        nr.module.fail_json(msg="role %s does not exist; available: %s" % (ref, ", ".join(sorted(r.get("name") or "" for r in roles))))
+        nr.module.fail_json(msg="role {} does not exist; available: {}".format(ref, ", ".join(sorted(r.get("name") or "" for r in roles))))
     return matches[0]
 
 
@@ -838,5 +838,5 @@ def resolve_permissions(nr, refs):
         elif ref in by_name:
             out.extend(x.get("id") for x in by_name[ref])
         else:
-            nr.module.fail_json(msg="permission %s does not exist; list them with noderings.cloud.iam_info" % ref)
+            nr.module.fail_json(msg=f"permission {ref} does not exist; list them with noderings.cloud.iam_info")
     return sorted(set(out)), by_id

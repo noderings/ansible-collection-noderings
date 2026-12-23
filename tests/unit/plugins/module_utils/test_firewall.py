@@ -24,7 +24,7 @@ class FakeRules:
     """Minimal ruleset store implementing the client calls reconcile() uses."""
 
     def __init__(self, bodies):
-        self.rules = [{"id": "r%d" % i, "rule": b} for i, b in enumerate(bodies)]
+        self.rules = [{"id": f"r{i}", "rule": b} for i, b in enumerate(bodies)]
         self.n = len(bodies)
         self.ops = []
 
@@ -40,7 +40,7 @@ class FakeRules:
         self.rules = [r for r in self.rules if r["id"] != rid]
 
     def create_firewall_rule(self, rs, body):
-        rid = "r%d" % self.n
+        rid = f"r{self.n}"
         self.n += 1
         self.ops.append(("create", rid))
         self.rules.insert(0, {"id": rid, "rule": body})

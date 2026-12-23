@@ -50,18 +50,18 @@ def resolve_vm(nr, vm_id=None, hostname=None, required=True):
         except NodeRingsError as e:
             if is_not_found(e) and not required:
                 return None
-            nr.fail("reading virtual machine %s" % vm_id, e)
+            nr.fail(f"reading virtual machine {vm_id}", e)
     vms = nr.call("listing virtual machines", c.list_virtual_machines)
     matches = [v for v in vms if v.get("hostname") == hostname]
     if len(matches) > 1:
-        nr.module.fail_json(msg="%d virtual machines are named %s; pass the ID of the one you mean" % (len(matches), hostname),
+        nr.module.fail_json(msg=f"{len(matches)} virtual machines are named {hostname}; pass the ID of the one you mean",
                             ids=[v.get("id") for v in matches])
     if not matches:
         if required:
-            nr.module.fail_json(msg="no virtual machine is named %s" % hostname)
+            nr.module.fail_json(msg=f"no virtual machine is named {hostname}")
         return None
     # List entries omit details such as add-on subscriptions; read the full VM.
-    return nr.call("reading virtual machine %s" % hostname, c.get_virtual_machine, matches[0]["id"])
+    return nr.call(f"reading virtual machine {hostname}", c.get_virtual_machine, matches[0]["id"])
 
 
 def translate_create_error(err):

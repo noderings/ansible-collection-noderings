@@ -96,7 +96,7 @@ def main():
         item = dict(id=s.get("id"), name=s.get("name"), rule_count=int_or_zero(s.get("ruleCount")),
                     attached_vm_count=int_or_zero(s.get("attachedVmCount")), attached_vm_hostnames=s.get("attachedVmHostnames") or [])
         if p["include_rules"]:
-            item["rules"] = [rule_view(r) for r in nr.call("listing rules of %s" % s.get("name"), c.list_firewall_rules, s["id"])]
+            item["rules"] = [rule_view(r) for r in nr.call("listing rules of {}".format(s.get("name")), c.list_firewall_rules, s["id"])]
         out.append(item)
     groups = nr.call("listing address groups", c.list_firewall_address_groups)
     groups = [dict(id=g.get("id"), name=g.get("name"), cidrs=prefixes_from_api(g.get("prefixes"))) for g in groups]

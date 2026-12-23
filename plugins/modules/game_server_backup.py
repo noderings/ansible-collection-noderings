@@ -99,7 +99,7 @@ def main():
         if not current:
             module.exit_json(changed=False, backup={})
         if current.get("isLocked") and p["locked"] is not False:
-            module.fail_json(msg="backup %s is locked; set locked=false to unlock and delete it" % p["name"])
+            module.fail_json(msg="backup {} is locked; set locked=false to unlock and delete it".format(p["name"]))
         if not module.check_mode:
             if current.get("isLocked"):
                 nr.call("unlocking backup", c.toggle_game_server_backup_lock, gid, current["uuid"])
@@ -118,7 +118,7 @@ def main():
 
             current = nr.call("waiting for the backup", Waiter(p["wait_timeout"], interval=5).wait, "the backup to complete", done)
             if not current.get("isSuccessful"):
-                module.fail_json(msg="backup %s did not succeed" % p["name"], changed=True, backup=snake(current))
+                module.fail_json(msg="backup {} did not succeed".format(p["name"]), changed=True, backup=snake(current))
         else:
             current = find() or dict(name=p["name"])
     if p["locked"] is not None and bool(current.get("isLocked")) != p["locked"]:

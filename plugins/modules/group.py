@@ -89,7 +89,7 @@ def resolve(nr, refs, items, key, what):
     for ref in refs or []:
         hit = next((i for i in items if i.get("id") == ref or (i.get(key) or "").lower() == ref.lower()), None)
         if not hit:
-            nr.module.fail_json(msg="%s %s does not exist" % (what, ref))
+            nr.module.fail_json(msg=f"{what} {ref} does not exist")
         out[hit["id"]] = hit.get(key)
     return out
 
@@ -128,7 +128,7 @@ def main():
         if not current:
             module.exit_json(changed=False, group={})
         if not module.check_mode:
-            nr.call("deleting group %s" % p["name"], c.delete_group, current["id"])
+            nr.call("deleting group {}".format(p["name"]), c.delete_group, current["id"])
         module.exit_json(changed=True, group={}, diff=dict(before=before, after={}))
 
     want_users = resolve(nr, p["users"], users, "email", "user") if p["users"] is not None else None
@@ -140,11 +140,11 @@ def main():
             after = dict(name=p["name"], description=p["description"] or "", users=sorted((want_users or {}).values()),
                          service_accounts=sorted((want_sas or {}).values()), role_ids=[])
             module.exit_json(changed=True, group=after, diff=dict(before={}, after=after))
-        current = nr.call("creating group %s" % p["name"], c.create_group, p["name"], p["description"])
+        current = nr.call("creating group {}".format(p["name"]), c.create_group, p["name"], p["description"])
     elif p["description"] is not None and p["description"] != (current.get("description") or ""):
         changed = True
         if not module.check_mode:
-            nr.call("updating group %s" % p["name"], c.update_group, current["id"], p["name"], p["description"])
+            nr.call("updating group {}".format(p["name"]), c.update_group, current["id"], p["name"], p["description"])
     gid = current["id"]
     have_users = set(u["id"] for u in users if gid in (u.get("groupIds") or []))
     have_sas = set(s["id"] for s in sas if gid in (s.get("groupIds") or []))
@@ -167,7 +167,7 @@ def main():
         changed = True
         if not module.check_mode:
             for what, fn, ids in ops:
-                nr.call("%s to/from %s" % (what, p["name"]), fn, gid, ids)
+                nr.call("{} to/from {}".format(what, p["name"]), fn, gid, ids)
     if not changed:
         module.exit_json(changed=False, group=before)
     if module.check_mode:

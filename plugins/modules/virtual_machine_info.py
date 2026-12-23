@@ -106,9 +106,9 @@ def main():
             continue
         item = vm_view(vm)
         if p["include_snapshots"]:
-            item["snapshots"] = snake(nr.call("listing snapshots of %s" % vm.get("hostname"), c.list_snapshots, vm["id"]))
+            item["snapshots"] = snake(nr.call("listing snapshots of {}".format(vm.get("hostname")), c.list_snapshots, vm["id"]))
         if p["include_backups"]:
-            item["backups"] = snake(nr.call("listing backups of %s" % vm.get("hostname"), c.list_backups, vm["id"]))
+            item["backups"] = snake(nr.call("listing backups of {}".format(vm.get("hostname")), c.list_backups, vm["id"]))
         out.append(item)
     tags = [t for t in nr.call("listing tags", c.list_vm_tags) if not t.startswith(NONCE_TAG_PREFIX)]
     module.exit_json(changed=False, virtual_machines=out, tags=sorted(tags))

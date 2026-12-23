@@ -82,7 +82,7 @@ def main():
     for z in zones:
         item = snake(z)
         if module.params["include_dnssec"]:
-            item["dnssec"] = snake(nr.call("reading DNSSEC for %s" % z.get("name"), nr.client.get_dnssec, z["id"]))
+            item["dnssec"] = snake(nr.call("reading DNSSEC for {}".format(z.get("name")), nr.client.get_dnssec, z["id"]))
         out.append(item)
     module.exit_json(changed=False, zones=out)
 

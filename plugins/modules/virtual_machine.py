@@ -293,7 +293,7 @@ class VirtualMachine(NodeRingsModule):
             elif ref in by_name:
                 out.append(by_name[ref])
             else:
-                self.module.fail_json(msg="SSH key %s does not exist; upload it with noderings.cloud.ssh_key" % ref)
+                self.module.fail_json(msg=f"SSH key {ref} does not exist; upload it with noderings.cloud.ssh_key")
         return sorted(set(out))
 
     def ruleset_id(self):
@@ -304,7 +304,7 @@ class VirtualMachine(NodeRingsModule):
         for s in sets:
             if s.get("id") == ref or s.get("name") == ref:
                 return s["id"]
-        self.module.fail_json(msg="firewall ruleset %s does not exist; create it with noderings.cloud.firewall_ruleset" % ref)
+        self.module.fail_json(msg=f"firewall ruleset {ref} does not exist; create it with noderings.cloud.firewall_ruleset")
 
     def instant_app(self):
         slug = self.p["instant_app"]
@@ -314,8 +314,8 @@ class VirtualMachine(NodeRingsModule):
             return self.client.get_instant_app_by_slug(slug)
         except NodeRingsError as e:
             if is_not_found(e):
-                self.module.fail_json(msg="instant app %s does not exist; list apps with noderings.cloud.instant_app_info" % slug)
-            self.fail("reading instant app %s" % slug, e)
+                self.module.fail_json(msg=f"instant app {slug} does not exist; list apps with noderings.cloud.instant_app_info")
+            self.fail(f"reading instant app {slug}", e)
 
     def choose_offer(self):
         p = self.p
@@ -330,7 +330,7 @@ class VirtualMachine(NodeRingsModule):
                 provider_id=p["provider_id"], storefront_slug=p["storefront_slug"], require_capabilities=caps,
                 require_ipv6=p["require_ipv6"], sort=p["sort"], provider=p["provider"])
         except (NodeRingsError, NoOfferError) as e:
-            self.fail("looking up offers for %s" % p["plan_code"], e)
+            self.fail("looking up offers for {}".format(p["plan_code"]), e)
         if not offers:
             self.module.fail_json(msg=no_offer_message(p["plan_code"], p["country"], p["city"], p["billing_type"], located,
                                                        p["provider"] or p["provider_id"] or p["storefront_slug"]))
@@ -349,12 +349,12 @@ class VirtualMachine(NodeRingsModule):
             if status == "CR_STATUS_APPLIED":
                 return True, vm
             if status == "CR_STATUS_FAILED":
-                raise RuntimeError("provisioning of virtual machine %s failed. The API does not report why; delete it and try "
-                                   "another offer, or contact the provider" % vm_id)
+                raise RuntimeError(f"provisioning of virtual machine {vm_id} failed. The API does not report why; delete it and try "
+                                   "another offer, or contact the provider")
             return False, None
 
         try:
-            return self.waiter.wait("virtual machine %s to be provisioned" % vm_id, check)
+            return self.waiter.wait(f"virtual machine {vm_id} to be provisioned", check)
         except (NodeRingsError, RuntimeError, TimeoutError_) as e:
             self.module.fail_json(msg=str(e), changed=True, virtual_machine=vm_view(last.get("vm")))
 
@@ -363,7 +363,7 @@ class VirtualMachine(NodeRingsModule):
             vm = self.client.get_virtual_machine(vm_id)
             return (check_vm(vm) and vm.get("crStatus") != "CR_STATUS_PROCESSING"), vm
 
-        return self.call("waiting for %s" % what, self.waiter.wait, what, check)
+        return self.call(f"waiting for {what}", self.waiter.wait, what, check)
 
     def wait_settled(self, vm_id):
         """Wait while the VM is in a transitional power state (created, reinstalling)."""
@@ -375,7 +375,7 @@ class VirtualMachine(NodeRingsModule):
         self.call("%s virtual machine" % ("stopping" if want == "stopped" else "starting"),
                   self.waiter.retry_busy, lambda: self.client.vm_action(vm_id, action))
         if self.p["wait"]:
-            return self.wait_idle(vm_id, lambda vm: power_state(vm) == want, "the virtual machine to be %s" % want)
+            return self.wait_idle(vm_id, lambda vm: power_state(vm) == want, f"the virtual machine to be {want}")
         return None
 
     # -- create ----------------------------------------------------------------------
@@ -421,7 +421,7 @@ class VirtualMachine(NodeRingsModule):
             free = True
         if free:
             nonce = NONCE_TAG_PREFIX + new_uuid()
-            tags = tags + [nonce]
+            tags = [*tags, nonce]
         if tags:
             body["tags"] = tags
 
@@ -437,7 +437,7 @@ class VirtualMachine(NodeRingsModule):
                     body["idempotencyKey"] = new_uuid()
                     continue
                 if not is_ambiguous(e):
-                    self.module.fail_json(msg="ordering virtual machine %s: %s" % (p["hostname"], translate_create_error(e)))
+                    self.module.fail_json(msg="ordering virtual machine {}: {}".format(p["hostname"], translate_create_error(e)))
             except OSError as e:
                 last_err = e
             if nonce:
@@ -447,13 +447,13 @@ class VirtualMachine(NodeRingsModule):
                     break
             time.sleep(min(2 * (attempt + 1), 10))
         else:
-            self.module.fail_json(msg="ordering virtual machine %s: %s. The order may or may not have been placed; "
-                                      "check the console before running again" % (p["hostname"], last_err))
+            self.module.fail_json(msg="ordering virtual machine {}: {}. The order may or may not have been placed; "
+                                      "check the console before running again".format(p["hostname"], last_err))
         if (not vm or not vm.get("id")) and nonce:
             vm = self.find_by_tag(nonce)
         if not vm or not vm.get("id"):
-            self.module.fail_json(msg="the API accepted the order for %s but did not return the new virtual machine; "
-                                      "check the console before running again" % p["hostname"], changed=True)
+            self.module.fail_json(msg="the API accepted the order for {} but did not return the new virtual machine; "
+                                      "check the console before running again".format(p["hostname"]), changed=True)
         vm_id = vm["id"]
         if p["wait"] or ruleset or nonce or p["state"] == "stopped":
             vm = self.wait_provisioned(vm_id)
@@ -463,7 +463,7 @@ class VirtualMachine(NodeRingsModule):
             try:
                 self.client.update_virtual_machine_tags(vm_id, remove=[nonce])
             except NodeRingsError as e:
-                self.warnings.append("could not remove the temporary tag %s: %s" % (nonce, e))
+                self.warnings.append(f"could not remove the temporary tag {nonce}: {e}")
         if ruleset:
             self.call("attaching firewall", self.waiter.retry_busy, lambda: self.client.vm_action(vm_id, "attach-firewall", {"rulesetId": ruleset}))
             if p["wait"]:
@@ -498,7 +498,7 @@ class VirtualMachine(NodeRingsModule):
             have_rs = vm.get("firewallRulesetId") or ""
             if want_rs != have_rs:
                 if want_rs and "guest_firewall" not in (vm.get("capabilities") or []):
-                    self.module.fail_json(msg="the provider of %s does not support guest_firewall, so no firewall can be attached" % vm.get("hostname"))
+                    self.module.fail_json(msg="the provider of {} does not support guest_firewall, so no firewall can be attached".format(vm.get("hostname")))
                 changed = True
                 after["firewall_ruleset_id"] = want_rs
                 if not check:
@@ -519,7 +519,7 @@ class VirtualMachine(NodeRingsModule):
             if differs and p["allow_reinstall"]:
                 reinstall = True
             elif differs:
-                self.warnings.append("%s runs %s%s; set allow_reinstall=true to reinstall it (this erases the disk)" % (
+                self.warnings.append("{} runs {}{}; set allow_reinstall=true to reinstall it (this erases the disk)".format(
                     vm.get("hostname"), have_distro, (" with " + have_app) if have_app else ""))
         if reinstall:
             changed = True
@@ -527,7 +527,7 @@ class VirtualMachine(NodeRingsModule):
                 self.reinstall(vm_id)
 
         if p["plan_id"] and p["plan_id"] != vm.get("planId"):
-            self.warnings.append("%s stays on plan %s; plan and offer options only apply when a VM is ordered" % (vm.get("hostname"), vm.get("planId")))
+            self.warnings.append("{} stays on plan {}; plan and offer options only apply when a VM is ordered".format(vm.get("hostname"), vm.get("planId")))
 
         if p["state"] in ("running", "stopped"):
             current = vm if (check or not changed) else self.client.get_virtual_machine(vm_id)
@@ -572,7 +572,7 @@ class VirtualMachine(NodeRingsModule):
             vm = self.client.get_virtual_machine(vm_id)
             status = vm.get("reinstallStatus")
             if status == "REINSTALL_STATUS_FAILED":
-                raise RuntimeError("the reinstall of virtual machine %s failed; the API does not report why" % vm_id)
+                raise RuntimeError(f"the reinstall of virtual machine {vm_id} failed; the API does not report why")
             return status == "REINSTALL_STATUS_COMPLETED" and vm.get("crStatus") != "CR_STATUS_PROCESSING", vm
 
         # The status may still read COMPLETED from an earlier reinstall for a moment.
@@ -585,9 +585,9 @@ class VirtualMachine(NodeRingsModule):
             self.waiter.retry_busy(lambda: self.client.delete_virtual_machine(vm_id))
         except NodeRingsError as e:
             if not is_not_found(e):
-                self.fail("deleting virtual machine %s" % vm.get("hostname"), e)
+                self.fail("deleting virtual machine {}".format(vm.get("hostname")), e)
         except TimeoutError_ as e:
-            self.fail("deleting virtual machine %s" % vm.get("hostname"), e)
+            self.fail("deleting virtual machine {}".format(vm.get("hostname")), e)
         if not self.p["wait"]:
             return
 
@@ -600,7 +600,7 @@ class VirtualMachine(NodeRingsModule):
                 raise
             return False, None
 
-        self.call("waiting for the deletion", self.waiter.wait, "virtual machine %s to be deleted" % vm.get("hostname"), check)
+        self.call("waiting for the deletion", self.waiter.wait, "virtual machine {} to be deleted".format(vm.get("hostname")), check)
 
     def run(self):
         p = self.p
@@ -617,13 +617,13 @@ class VirtualMachine(NodeRingsModule):
 
         if not vm:
             if p["id"]:
-                m.fail_json(msg="virtual machine %s does not exist" % p["id"])
+                m.fail_json(msg="virtual machine {} does not exist".format(p["id"]))
             if not p["hostname"]:
                 m.fail_json(msg="hostname is required to order a virtual machine")
             if not p["plan_id"] and not (p["plan_code"] and p["country"] and p["city"]):
-                m.fail_json(msg="to order %s, set plan_id and region_id, or plan_code, country and city" % p["hostname"])
+                m.fail_json(msg="to order {}, set plan_id and region_id, or plan_code, country and city".format(p["hostname"]))
             if p["state"] in ("reinstalled", "restarted"):
-                m.fail_json(msg="virtual machine %s does not exist, so it cannot be %s" % (p["hostname"], p["state"]))
+                m.fail_json(msg="virtual machine {} does not exist, so it cannot be {}".format(p["hostname"], p["state"]))
             vm, offer = self.create()
             after = vm_view(vm)
             result = dict(changed=True, virtual_machine=after, diff=dict(before={}, after=after))

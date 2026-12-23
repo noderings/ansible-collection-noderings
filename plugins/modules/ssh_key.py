@@ -106,7 +106,7 @@ def main():
     if module.params["state"] == "absent":
         if current:
             if not module.check_mode:
-                nr.call("deleting SSH key %s" % name, nr.client.delete_ssh_key, current["id"])
+                nr.call(f"deleting SSH key {name}", nr.client.delete_ssh_key, current["id"])
             module.exit_json(changed=True, ssh_key={}, diff=dict(before=before, after={}))
         module.exit_json(changed=False, ssh_key={})
 
@@ -118,8 +118,8 @@ def main():
     if module.check_mode:
         module.exit_json(changed=True, ssh_key=after, diff=dict(before=before, after=after))
     if current:
-        nr.call("replacing SSH key %s" % name, nr.client.delete_ssh_key, current["id"])
-    created = nr.call("creating SSH key %s" % name, nr.client.create_ssh_key, name, wanted)
+        nr.call(f"replacing SSH key {name}", nr.client.delete_ssh_key, current["id"])
+    created = nr.call(f"creating SSH key {name}", nr.client.create_ssh_key, name, wanted)
     result = snake(created or {})
     module.exit_json(changed=True, ssh_key=result, diff=dict(before=before, after=result))
 
