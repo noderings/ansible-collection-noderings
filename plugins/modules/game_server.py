@@ -170,7 +170,7 @@ game_server:
 """
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible_collections.noderings.cloud.plugins.module_utils.gameserver import gs_view, live_power, resolve_game_server, UUID_RE
+from ansible_collections.noderings.cloud.plugins.module_utils.gameserver import UUID_RE, gs_view, live_power, resolve_game_server
 from ansible_collections.noderings.cloud.plugins.module_utils.marketplace import NoOfferError, find_offers, no_offer_message
 from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
     NodeRingsError,
@@ -186,7 +186,7 @@ from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
 class GameServer(NodeRingsModule):
 
     def __init__(self, module):
-        super(GameServer, self).__init__(module)
+        super().__init__(module)
         self.p = module.params
         self.waiter = Waiter(self.p["wait_timeout"], interval=5)
 

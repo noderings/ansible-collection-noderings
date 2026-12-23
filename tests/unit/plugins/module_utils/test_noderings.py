@@ -13,7 +13,6 @@ import json
 import pytest
 
 from ansible.module_utils.six.moves.urllib.error import HTTPError
-
 from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
     NodeRingsClient,
     NodeRingsError,
@@ -27,7 +26,7 @@ from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
 )
 
 
-class Resp(object):
+class Resp:
     def __init__(self, body):
         self.body = body
 

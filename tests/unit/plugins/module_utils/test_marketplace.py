@@ -21,7 +21,7 @@ def test_main_price_prefers_compute_meter():
     assert marketplace.main_price([]) == float("inf")
 
 
-class FakeMarket(object):
+class FakeMarket:
     def __init__(self, providers):
         self.providers = providers
 
@@ -47,7 +47,7 @@ def test_find_offers_filters_and_sorts():
 
 class FakeStorefronts(FakeMarket):
     def __init__(self, providers, error=None):
-        super(FakeStorefronts, self).__init__(providers)
+        super().__init__(providers)
         self.error = error
 
     def get_public_storefront(self, slug):

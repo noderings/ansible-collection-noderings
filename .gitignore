@@ -7,3 +7,4 @@ __pycache__/
 tests/integration/integration_config.yml
 importer_result.json
 changelogs/.plugin-cache.yaml
+.ruff_cache/

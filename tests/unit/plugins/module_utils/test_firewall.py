@@ -20,7 +20,7 @@ def test_firewall_validation():
     assert "unknown protocol" in firewall.validate_rule(dict(ok, protocol="bogus"), 0)
 
 
-class FakeRules(object):
+class FakeRules:
     """Minimal ruleset store implementing the client calls reconcile() uses."""
 
     def __init__(self, bodies):

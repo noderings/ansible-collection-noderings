@@ -19,6 +19,9 @@ ansible-test sanity --venv
 ansible-test units --venv
 ```
 
+For a quick loop while editing, `make check` runs Ruff (rules in `ruff.toml`) and the unit tests from any
+checkout; `make fmt` applies Ruff's safe fixes. CI runs both that lint and the `ansible-test` commands above.
+
 Add a changelog fragment for every change users notice, in `changelogs/fragments/<short-name>.yml`:
 
 ```yaml

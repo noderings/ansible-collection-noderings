@@ -13,7 +13,6 @@ import ipaddress
 import re
 
 from ansible.module_utils.common.text.converters import to_text
-
 from ansible_collections.noderings.cloud.plugins.module_utils.noderings import is_not_found, trim_enum
 
 PROTOCOLS = [

@@ -19,7 +19,6 @@ except ImportError:  # ansible-core < 2.19
 
 from ansible.module_utils import basic
 from ansible.module_utils.common.text.converters import to_bytes
-
 from ansible_collections.noderings.cloud.plugins.module_utils import noderings
 from ansible_collections.noderings.cloud.tests.unit.plugins.modules.fakeapi import FakeAPI
 

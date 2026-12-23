@@ -8,7 +8,7 @@ from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
 from ansible_collections.noderings.cloud.plugins.modules import game_server, game_server_backup
-from ansible_collections.noderings.cloud.tests.unit.plugins.modules.game_server_fakeapi import ORDER, GS_ID, game_api
+from ansible_collections.noderings.cloud.tests.unit.plugins.modules.game_server_fakeapi import GS_ID, ORDER, game_api
 
 
 def test_backup_lock_and_delete(api, run):

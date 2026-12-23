@@ -49,3 +49,10 @@ build_ignore:
   - importer_result.json
   - changelogs/.plugin-cache.yaml
   - tests/integration/integration_config.yml
+  - .claude
+  - .githooks
+  - .ruff_cache
+  - AGENTS.md
+  - CLAUDE.md
+  - Makefile
+  - ruff.toml

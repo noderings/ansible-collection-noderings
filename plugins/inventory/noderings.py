@@ -127,7 +127,6 @@ import re
 from ansible.errors import AnsibleError
 from ansible.module_utils.common.text.converters import to_native
 from ansible.plugins.inventory import BaseInventoryPlugin, Cacheable, Constructable
-
 from ansible_collections.noderings.cloud.plugins.module_utils.compute import vm_view
 from ansible_collections.noderings.cloud.plugins.module_utils.noderings import NodeRingsClient, NodeRingsError
 
@@ -146,7 +145,7 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
     NAME = "noderings.cloud.noderings"
 
     def verify_file(self, path):
-        if super(InventoryModule, self).verify_file(path):
+        if super().verify_file(path):
             return path.endswith(("noderings.yml", "noderings.yaml"))
         return False
 
@@ -168,11 +167,11 @@ class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
                 validate_certs=self.get_option("validate_certs"),
             )
             return client.list_virtual_machines()
-        except (ValueError, NodeRingsError, IOError, OSError) as e:
+        except (ValueError, NodeRingsError, OSError) as e:
             raise AnsibleError("NodeRings inventory: %s" % to_native(e))
 
     def parse(self, inventory, loader, path, cache=True):
-        super(InventoryModule, self).parse(inventory, loader, path)
+        super().parse(inventory, loader, path)
         self._read_config_data(path)
         cache_key = self.get_cache_key(path)
         use_cache = self.get_option("cache") and cache

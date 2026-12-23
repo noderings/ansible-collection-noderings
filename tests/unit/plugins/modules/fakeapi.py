@@ -17,7 +17,7 @@ from ansible.module_utils.six.moves.urllib.error import HTTPError
 from ansible.module_utils.six.moves.urllib.parse import parse_qs, urlparse
 
 
-class FakeResponse(object):
+class FakeResponse:
     def __init__(self, body):
         self._body = json.dumps(body).encode()
 
@@ -25,7 +25,7 @@ class FakeResponse(object):
         return self._body
 
 
-class FakeAPI(object):
+class FakeAPI:
     """Routes requests to handlers registered by (method, path regex)."""
 
     def __init__(self):

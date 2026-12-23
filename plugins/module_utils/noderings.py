@@ -71,7 +71,7 @@ class NodeRingsError(Exception):
         self.details = details or []
         self.method = method
         self.path = path
-        super(NodeRingsError, self).__init__(self.__str__())
+        super().__init__(self.__str__())
 
     def quota_info(self):
         for d in self.details:
@@ -160,7 +160,7 @@ def trim_enum(value, prefix):
     return value.lower()
 
 
-class NodeRingsClient(object):
+class NodeRingsClient:
     """Small JSON client for the NodeRings public API."""
 
     def __init__(self, api_url=DEFAULT_API_URL, token=None, organization_id=None, timeout=60, retries=5,
@@ -250,7 +250,7 @@ class NodeRingsClient(object):
                 except Exception:
                     raw = b""
                 err = decode_error(e.code, raw, method, path)
-            except (URLError, IOError, OSError) as e:
+            except (URLError, OSError) as e:
                 err = e
             if attempt >= max_retries or not self._retryable(err, retry_unavailable):
                 raise err
@@ -689,7 +689,7 @@ class NodeRingsClient(object):
         self.request("DELETE", self.gs_path(gs_id, "/databases/", path_escape(database_id)))
 
 
-class Waiter(object):
+class Waiter:
     """Polls with a growing interval until a check reports done or a timeout passes."""
 
     def __init__(self, timeout, interval=2.0, max_interval=15.0, sleep=time.sleep, clock=time.time):
@@ -733,7 +733,7 @@ class TimeoutError_(Exception):
     """Raised when a wait times out (named to avoid shadowing the Python 3 builtin)."""
 
 
-class NodeRingsModule(object):
+class NodeRingsModule:
     """Base helper: builds the client from module params and formats failures."""
 
     def __init__(self, module):
@@ -764,7 +764,7 @@ class NodeRingsModule(object):
         """Run an API call and fail the module with context if it raises."""
         try:
             return func(*args, **kwargs)
-        except (NodeRingsError, URLError, IOError, OSError, TimeoutError_, ValueError) as e:
+        except (NodeRingsError, URLError, OSError, TimeoutError_, ValueError) as e:
             self.fail(what, e)
 
 

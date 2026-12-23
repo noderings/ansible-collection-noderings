@@ -273,7 +273,7 @@ from ansible_collections.noderings.cloud.plugins.module_utils.noderings import (
 class VirtualMachine(NodeRingsModule):
 
     def __init__(self, module):
-        super(VirtualMachine, self).__init__(module)
+        super().__init__(module)
         self.p = module.params
         self.waiter = Waiter(self.p["wait_timeout"])
         self.warnings = []
@@ -438,7 +438,7 @@ class VirtualMachine(NodeRingsModule):
                     continue
                 if not is_ambiguous(e):
                     self.module.fail_json(msg="ordering virtual machine %s: %s" % (p["hostname"], translate_create_error(e)))
-            except (IOError, OSError) as e:
+            except OSError as e:
                 last_err = e
             if nonce:
                 found = self.find_by_tag(nonce)
